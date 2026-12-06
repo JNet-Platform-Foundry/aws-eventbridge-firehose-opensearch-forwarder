@@ -288,6 +288,18 @@ def test_default_alarms_still_notify_the_topic(mode):
             assert props["OKActions"] == [{"Ref": "AlertsSnsTopic"}], name
 
 
+def test_topic_policy_lets_this_accounts_alarms_publish():
+    # The alarms above target the topic; CloudWatch must be allowed to publish.
+    statements = effective()[0]["AlertsSnsTopicPolicy"]["Properties"]["PolicyDocument"]["Statement"]
+    by_service = {s["Principal"]["Service"]: s for s in statements}
+    assert set(by_service) == {"events.amazonaws.com", "cloudwatch.amazonaws.com"}
+    cw = by_service["cloudwatch.amazonaws.com"]
+    assert cw["Effect"] == "Allow"
+    assert cw["Action"] == "sns:Publish"
+    assert cw["Resource"] == {"Ref": "AlertsSnsTopic"}
+    assert cw["Condition"] == {"StringEquals": {"aws:SourceAccount": {"Ref": "AWS::AccountId"}}}
+
+
 def test_default_digest_is_unchanged():
     props = effective()[0]["AlertDigestFunction"]["Properties"]
     assert props["ReservedConcurrentExecutions"] == {"Ref": "DigestReservedConcurrency"}

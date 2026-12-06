@@ -552,6 +552,19 @@ Resources:
               Service: events.amazonaws.com
             Action: sns:Publish
             Resource: !Ref AlertsSnsTopic
+          # Every alarm in this stack has this topic as its action. Without this
+          # statement CloudWatch is refused ("CloudWatch Alarms is not authorized
+          # to perform: SNS:Publish") and no alarm notifies anyone. Only alarms in
+          # this account may publish.
+          - Sid: CloudWatchAlarms
+            Effect: Allow
+            Principal:
+              Service: cloudwatch.amazonaws.com
+            Action: sns:Publish
+            Resource: !Ref AlertsSnsTopic
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
 
   AlertsEmailSubscription:
     Type: AWS::SNS::Subscription

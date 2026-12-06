@@ -564,7 +564,9 @@ duration, and an invocation spike. On the error path: DLQ depth. Under Firehose:
 `DeliveryToAmazonOpenSearchService.Success` **and** `.DataFreshness` — a stalled
 stream reports no failures at all, so `Success` alone would never fire.
 
-All of them publish to the `AlertsSnsTopicArn` output. **Subscribe something to
+All of them publish to the `AlertsSnsTopicArn` output, whose policy lets
+CloudWatch alarms in the same account publish (before this, it allowed only
+EventBridge, and every alarm action failed). **Subscribe something to
 it.** An SNS topic with no subscriptions accepts every publish and reports
 success, and `describe-alarm-history` will say "Successfully executed action"
 while nobody is told anything.
